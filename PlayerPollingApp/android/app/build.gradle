@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.aicompanionapp"
+    namespace "com.PlayerPollingApp"
     defaultConfig {
-        applicationId "com.aicompanionapp"
+        applicationId "com.PlayerPollingApp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -2,7 +2,7 @@
 # Windows PowerShell compatible React Native and Android build automation
 
 # Variables
-APP_NAME := AICompanionApp
+APP_NAME := PlayerPollingApp
 ANDROID_DIR := android
 IOS_DIR := ios
 NODE_MODULES := node_modules
@@ -104,7 +104,7 @@ fix-camera-build: ## Fix Camera library build issues
 		echo configurations.all { >> android\app\build.gradle && \
 		echo     resolutionStrategy { >> android\app\build.gradle && \
 		echo         eachDependency { details -^> >> android\app\build.gradle && \
-		echo             if (details.requested.group == 'AICompanionApp' ^&^& details.requested.name == 'react-native-camera') { >> android\app\build.gradle && \
+		echo             if (details.requested.group == 'PlayerPollingApp' ^&^& details.requested.name == 'react-native-camera') { >> android\app\build.gradle && \
 		echo                 details.useTarget group: details.requested.group, name: details.requested.name, version: details.requested.version >> android\app\build.gradle && \
 		echo             } >> android\app\build.gradle && \
 		echo         } >> android\app\build.gradle && \

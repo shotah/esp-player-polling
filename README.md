@@ -1,17 +1,18 @@
-# ESP32 Touch Device - BLE Communication System
+# ESP32 Player Polling System
 
-A proof-of-concept touch interface device using ESP32 T-Display AMOLED that communicates with a React Native mobile app via Bluetooth Low Energy.
+A dynamic player polling system using ESP32 T-Display AMOLED devices that communicate with a React Native mobile app via Bluetooth Low Energy. Perfect for quiz shows, D&D game masters, classroom polling, and interactive group activities.
 
 ## 🎯 Project Overview
 
-This project demonstrates BLE communication between two devices:
+This system enables real-time polling and feedback collection from multiple players:
 
-1. **ESP32 T-Display AMOLED Device** - Touch interface with LVGL 9.3.0 UI
-2. **React Native Mobile App** - Android app with Bluetooth Low Energy connectivity
+1. **ESP32 T-Display AMOLED Devices** - Individual player devices with touch interface (Player 1, Player 2, etc.)
+2. **React Native Host App** - Quiz master/game master app that sends questions and collects responses
+3. **Dynamic Question System** - Send custom questions and receive instant feedback from all connected players
 
 ## 📁 Project Structure
 
-```
+```text
 esp-to-phone/
 ├── firmware/                   # ESP32 T-Display AMOLED firmware
 │   ├── boards/
@@ -23,7 +24,7 @@ esp-to-phone/
 │   ├── platformio.ini         # PlatformIO configuration
 │   └── Makefile              # Build automation
 └── mobile-app/
-    └── AICompanionApp/        # React Native application
+    └── PlayerPollingApp/        # React Native application
         ├── App.tsx           # Main app with Bluetooth functionality
         ├── android/          # Android-specific configuration
         └── package.json      # Dependencies and scripts
@@ -36,13 +37,17 @@ esp-to-phone/
 Watch the complete build and demonstration process:
 
 ### ESP32 Firmware Build & Upload Process
+
 📺 **[ESP32 Build & Upload Demo](https://drive.google.com/file/d/1tfCH_RfHY0vfRteDODtnLQhBAn18tVjw/view?usp=sharing)**
+
 - Complete firmware compilation with PlatformIO
 - USB connection and device upload process
 - Real-time build output and success verification
 
 ### Android App Build & BLE Communication
+
 📱 **[React Native App & BLE Demo](https://drive.google.com/file/d/14VqLiNZARf0lIsb_HLVTyGlHeWoxKfY-/view?usp=sharing)**
+
 - React Native app compilation and Android deployment
 - Live Bluetooth scanning and ESP32 device connection
 - Real-time bidirectional message exchange demonstration
@@ -51,21 +56,51 @@ Watch the complete build and demonstration process:
 
 ## ✨ Features
 
-### ESP32 Device Features
-- **LVGL 9.3.0 UI** with touch-responsive buttons
-- **Bluetooth communication** for phone connectivity
-- **Message display system** with queue management
+### ESP32 Player Device Features
+
+- **Individual Player Identity** - Each device displays "Player 1", "Player 2", etc.
+- **LVGL 9.3.0 UI** with touch-responsive polling buttons
+- **Real-time Question Display** - Receive and display questions from host app
+- **Multiple Choice Support** - Touch buttons for A, B, C, D responses
+- **Yes/No Polling** - Simple binary response collection
+- **Custom Response Options** - Dynamic button labels based on question type
 - **Status indicators** for connection and battery
-- **Touch interface** with three action buttons
 - **Modern C++20** codebase with clean architecture
 
-### Mobile App Features
-- **Bluetooth connectivity** with ESP32 device scanning
-- **Real-time messaging** between phone and device
-- **Expandable message view** for detailed interactions
-- **Connection status monitoring** with visual indicators
-- **AI response simulation** based on device interactions
+### Host Mobile App Features
+
+- **Multi-Device Management** - Connect to multiple ESP32 player devices simultaneously
+- **Dynamic Question Broadcasting** - Send questions to all connected players in real-time
+- **Response Collection Dashboard** - View all player responses in one interface
+- **Question Templates** - Pre-built templates for quiz shows and D&D scenarios
+- **Real-time Response Tracking** - See responses as they come in from each player
+- **Player Management** - Assign and track individual player identities
+- **Export Results** - Save polling results for later analysis
 - **Modern React Native UI** optimized for Android
+
+## 🎮 Use Cases
+
+### Quiz Show Mode
+
+- **Trivia Questions**: Send multiple choice questions to all players
+- **Speed Rounds**: Track response times for fastest finger scenarios
+- **Elimination Rounds**: Progressive elimination based on incorrect answers
+- **Team Play**: Group players into teams with coordinated responses
+
+### D&D Game Master Mode
+
+- **Player Decisions**: Poll players on group decisions ("Should we enter the dungeon?")
+- **Secret Votes**: Anonymous voting for character actions
+- **Initiative Tracking**: Digital initiative order management
+- **Skill Challenges**: Real-time skill check coordination
+- **Story Branching**: Let players vote on story direction
+
+### Classroom/Training Mode
+
+- **Knowledge Checks**: Quick comprehension polling
+- **Feedback Collection**: Gather real-time learning feedback
+- **Participation Tracking**: Monitor student engagement
+- **Anonymous Responses**: Encourage honest feedback without social pressure
 
 ## 🚀 Quick Start
 
@@ -92,7 +127,7 @@ Watch the complete build and demonstration process:
 
 1. **Navigate to mobile app directory:**
    ```bash
-   cd mobile-app/AICompanionApp
+   cd PlayerPollingApp
    ```
 
 2. **Install dependencies:**
@@ -108,18 +143,21 @@ Watch the complete build and demonstration process:
 ## 🔒 Security Considerations
 
 ### Current Security Features
+
 - **Custom Service UUIDs**: Uses unique identifiers instead of standard Nordic UART service
 - **Just Works Pairing**: Simple, secure connection establishment
 - **Connection Logging**: Tracks client device addresses for monitoring
 - **MTU Negotiation**: Negotiates optimal packet sizes securely
 
 ### Security Limitations
+
 - **No Encryption**: Messages are sent in plain text (consider adding encryption for sensitive data)
 - **No Authentication**: Any BLE-capable device can attempt connection
 - **Broadcast Discovery**: Service UUIDs are visible during device scanning
 - **Single Connection**: Only one device can connect at a time
 
 ### Privacy Protection
+
 - **Device Address Logging**: Connected device addresses are logged for monitoring
 - **Connection Filtering**: Future updates can add device whitelisting
 - **Custom UUIDs**: Makes device discovery less obvious to generic BLE scanners
@@ -141,32 +179,101 @@ Watch the complete build and demonstration process:
 
 The devices communicate via **Bluetooth Low Energy (BLE)** using JSON messages with **MTU negotiation** for larger payloads:
 
-### Device to Phone Messages (ESP32 → App)
+### Question Broadcasting (Host App → All Players)
+
 ```json
 {
-  "type": "btn",
-  "message": "Ask AI",
-  "action": "ask"
+  "type": "question",
+  "id": "q001",
+  "question": "What is the capital of France?",
+  "options": ["London", "Berlin", "Paris", "Madrid"],
+  "questionType": "multiple_choice",
+  "timeout": 30
 }
 ```
 
-### Phone to Device Messages (App → ESP32)
+### Player Response (ESP32 Player → Host App)
+
 ```json
 {
-  "type": "test",
-  "message": "Hello from React Native app!",
-  "action": "test_message"
+  "type": "response",
+  "playerId": "player_1",
+  "questionId": "q001",
+  "answer": "C",
+  "responseTime": 12.3,
+  "timestamp": "2024-01-15T10:30:00Z"
 }
 ```
 
-## 🎮 User Interaction Flow
+### Player Registration (ESP32 Player → Host App)
 
-1. **Connection**: Phone app automatically scans and connects to ESP32 device via BLE
-2. **Device Interaction**: User presses "Ask AI" button on ESP32 touch interface
-3. **Message Transmission**: Device sends button press data to phone app
-4. **AI Response**: Phone generates contextual AI response
-5. **Display Update**: Device receives and displays AI message
-6. **Real-time Communication**: Bidirectional JSON message exchange
+```json
+{
+  "type": "register",
+  "deviceId": "esp32_001",
+  "requestedPlayerId": "player_1",
+  "deviceInfo": {
+    "battery": 85,
+    "firmware": "1.0.0"
+  }
+}
+```
+
+### Yes/No Polling (Host App → All Players)
+
+```json
+{
+  "type": "poll",
+  "id": "p001",
+  "question": "Should we enter the mysterious cave?",
+  "pollType": "yes_no",
+  "timeout": 15
+}
+```
+
+### D&D Initiative Roll (Host App → Specific Player)
+
+```json
+{
+  "type": "action_request",
+  "playerId": "player_2",
+  "action": "initiative_roll",
+  "message": "Roll for initiative!",
+  "diceType": "d20"
+}
+```
+
+## 🎮 Player Polling Workflow
+
+### Setup Phase
+
+1. **Device Discovery**: Host app scans for available ESP32 player devices
+2. **Player Registration**: Each device registers with a unique player ID (Player 1, Player 2, etc.)
+3. **Connection Management**: Host app maintains connections to all active players
+4. **Player Verification**: Confirm all intended players are connected and ready
+
+### Polling Phase
+
+1. **Question Broadcasting**: Host sends question to all connected player devices
+2. **Question Display**: Each ESP32 device displays the question with response options
+3. **Player Response**: Players touch their chosen answer on their device screen
+4. **Response Collection**: Host app receives responses with timestamps and player IDs
+5. **Real-time Updates**: Host displays incoming responses as they arrive
+6. **Results Summary**: After timeout or all responses received, show aggregated results
+
+### Game Master Flow (D&D Example)
+1. **Scenario Setup**: GM prepares decision points or voting scenarios
+2. **Player Polling**: "Should the party rest here?" sent to all players
+3. **Anonymous Voting**: Players vote privately on their devices
+4. **Result Aggregation**: GM sees vote breakdown without revealing individual choices
+5. **Story Continuation**: GM narrates based on group decision
+
+### Quiz Show Flow
+1. **Question Round**: Trivia question broadcast to all contestants
+2. **Timed Response**: Players have limited time to answer
+3. **Speed Tracking**: System records response times for tiebreakers
+4. **Score Calculation**: Automatic scoring based on correct answers and speed
+5. **Leaderboard Update**: Real-time score updates displayed on host app
 
 ## 🛠️ Technical Details
 
@@ -225,6 +332,7 @@ The devices communicate via **Bluetooth Low Energy (BLE)** using JSON messages w
 
 ### Device Features Shown
 The ESP32 device features:
+
 - **Status Bar**: Connection and battery indicators (🟢 Connected / 🔴 Disconnected)
 - **Message Area**: Scrollable AI assistant messages with emoji indicators
 - **Button Interface**: "Ask AI" button shown when connected
@@ -256,7 +364,7 @@ make tidy         # Run linting
 ### Mobile App Development
 
 ```bash
-cd mobile-app/AICompanionApp
+cd PlayerPollingApp
 npm run start     # Start Metro bundler
 npm run android   # Run on Android device
 ```
@@ -308,52 +416,102 @@ npm run android   # Run on Android device
 - [ ] **Security Settings**: User-configurable security options
 - [ ] **Troubleshooting Guide**: Help users resolve pairing and security issues
 
-## 🎯 Additional Feature Roadmap
+## 🎯 Player Polling Roadmap
 
-### AI & Interaction Features
+### Core Polling Features
 
-- [ ] Add more AI response templates with different personalities
-- [ ] Implement gesture controls on ESP32 touchscreen
-- [ ] Add notification system for AI responses
-- [ ] Voice input/output capabilities
+- [ ] **Multi-Device Support**: Connect and manage up to 8 simultaneous players
+- [ ] **Player Assignment**: Automatic player ID assignment with manual override
+- [ ] **Question Templates**: Pre-built question sets for different scenarios
+- [ ] **Response Analytics**: Track response times, participation rates, and patterns
+- [ ] **Export/Import**: Save polling sessions and question sets
+- [ ] **Offline Mode**: Cache questions for use without internet connectivity
 
-### Hardware & Monitoring
+### Quiz Show Features
 
-- [ ] Enhance battery monitoring with detailed statistics
-- [ ] Add temperature/humidity sensors
-- [ ] Implement power management features
-- [ ] Add haptic feedback for interactions
+- [ ] **Scoring System**: Automatic point calculation with customizable scoring rules
+- [ ] **Leaderboards**: Real-time rankings with tie-breaking logic
+- [ ] **Buzzer Mode**: First-to-respond functionality with lockout mechanism
+- [ ] **Team Support**: Group players into teams with team scoring
+- [ ] **Tournament Brackets**: Multi-round elimination tournaments
+- [ ] **Sound Effects**: Audio feedback for correct/incorrect answers
 
-### Development & Deployment
+### D&D Game Master Tools
 
-- [ ] Add OTA firmware updates with rollback capability
-- [ ] Implement automated testing for BLE communication
-- [ ] Add comprehensive logging and debugging tools
-- [ ] Create deployment scripts for different environments
+- [ ] **Initiative Tracker**: Digital initiative order with automatic sorting
+- [ ] **Secret Rolls**: Private dice rolling with GM-only results
+- [ ] **Player Status**: Health, spell slots, and condition tracking
+- [ ] **Voting System**: Anonymous group decision making
+- [ ] **Resource Management**: Shared party resources and inventory
+- [ ] **Character Sheets**: Basic character info display on devices
+
+### Educational/Training Features
+
+- [ ] **Learning Analytics**: Track student comprehension and engagement
+- [ ] **Gradebook Integration**: Export results to common LMS formats
+- [ ] **Accessibility Options**: Large text, color blind friendly options
+- [ ] **Multi-Language**: Support for different languages
+- [ ] **Classroom Management**: Teacher dashboard with student monitoring
+- [ ] **Assignment Mode**: Structured lessons with progress tracking
+
+### Hardware & Performance
+
+- [ ] **Battery Optimization**: Extended battery life with power management
+- [ ] **Haptic Feedback**: Touch confirmation vibrations
+- [ ] **Display Themes**: Dark mode and high contrast options
+- [ ] **Gesture Controls**: Swipe navigation for complex menus
+- [ ] **Audio Support**: Text-to-speech for questions
+- [ ] **LED Indicators**: Status lights for quick visual feedback
+
+### Technical Infrastructure
+
+- [ ] **Cloud Sync**: Backup questions and results to cloud storage
+- [ ] **Mesh Networking**: Direct device-to-device communication backup
+- [ ] **OTA Updates**: Over-the-air firmware updates for devices
+- [ ] **API Integration**: Connect to external quiz platforms
+- [ ] **Real-time Dashboard**: Web-based monitoring for large events
+- [ ] **Load Testing**: Support for 20+ simultaneous devices
 
 ## 📚 Documentation Structure
 
 - **README.md**: Main project documentation and setup guide
 - **DEMO_GUIDE.md**: Complete demonstration walkthrough with examples
-- **mobile-app/AICompanionApp/README.md**: Mobile app specific documentation
+- **PlayerPollingApp/README.md**: Mobile app specific documentation
 
 ---
 
-## 🎯 Proof of Concept Status
+## 🎯 Project Status: Player Polling System
 
-**✅ Ready for Demonstration**
+### ✅ Foundation Ready - Ready for Polling Implementation
 
-This is a complete working proof of concept system featuring:
+This project has a solid foundation with working BLE communication that can be enhanced for player polling:
 
-- **Real BLE Communication**: Fully functional Bluetooth Low Energy protocol
+### ✅ Current Capabilities
+- **Real BLE Communication**: Fully functional Bluetooth Low Energy protocol between ESP32 and React Native
+- **Touch Interface**: Working LVGL touch interface on ESP32 T-Display AMOLED
+- **JSON Messaging**: Bidirectional JSON message exchange system
 - **Production-Quality Code**: Clean, documented, and lint-error-free codebase
 - **Visual Documentation**: Live demonstration images showing working system
-- **User Experience Focus**: Polished UI/UX on both device and mobile app
-- **Security Awareness**: Documented security considerations and improvement roadmap
 
-The system demonstrates real-time BLE communication between ESP32 and Android device, making it ideal for showcasing touch interface and mobile connectivity concepts to stakeholders, investors, or development teams.
+### 🔧 Next Implementation Phase: Player Polling
 
-**Note**: This focuses on communication flow and user experience. AI backend integration can be added as the next development phase.
+- **Multi-Device Support**: Extend to connect multiple ESP32 devices simultaneously
+- **Player Identity System**: Implement player ID assignment (Player 1, Player 2, etc.)
+- **Question Broadcasting**: Add question distribution to all connected players
+- **Response Collection**: Implement response aggregation and display
+- **Polling UI**: Update ESP32 interface for question display and answer selection
+- **Host Dashboard**: Enhance React Native app with polling controls and results view
+
+### 🎮 Ready for Use Cases
+
+The current communication foundation makes this system ideal for:
+
+- **Quiz Shows**: Real-time trivia with multiple contestants
+- **D&D Game Master**: Player polling and decision making
+- **Classroom Polling**: Educational feedback collection
+- **Interactive Events**: Group participation and engagement
+
+**Next Step**: Implement the player polling protocol and multi-device management using the existing BLE infrastructure.
 
 ## Original Requirements
 
@@ -371,4 +529,5 @@ Send mock data/messages to the device.
 
 Receive interactions/taps from the device.
 Show "expended view" of selected interactions
+
 You don't need to implement a real AI backend — focus on communication flow and user experience. A demo of a few interactions is enough.

@@ -5,7 +5,7 @@
 # Variables
 PROJECT_NAME := AI-Companion
 FIRMWARE_DIR := firmware
-MOBILE_DIR := mobile-app/AICompanionApp
+MOBILE_DIR := PlayerPollingApp
 FIRMWARE_ENV := T-Display-AMOLED
 
 .PHONY: help setup-all build-all clean-all deploy-all monitor-all lint-all format-all \
